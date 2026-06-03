@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Spam Dashboard</title>
+
+    <!-- Bootstrap -->
+
+    <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+
+    <!-- Chart JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- AOS Animation -->
+
+    <link
+    href="https://unpkg.com/aos@2.3.4/dist/aos.css"
+    rel="stylesheet">
+
+    <style>
+
+        body{
+
+            background:
+            linear-gradient(
+            135deg,
+            #020617,
+            #0f172a,
+            #111827
+            );
+
+            background-size:400% 400%;
+
+            animation:bgAnimation 12s ease infinite;
+
+            color:white;
+
+            font-family:Arial;
+
+            overflow-x:hidden;
+        }
+
+        @keyframes bgAnimation{
+
+            0%{
+                background-position:0% 50%;
+            }
+
+            50%{
+                background-position:100% 50%;
+            }
+
+            100%{
+                background-position:0% 50%;
+            }
+        }
+
+        /* SIDEBAR */
+
+        .sidebar{
+
+            width:250px;
+
+            height:100vh;
+
+            background:
+            rgba(17,24,39,0.9);
+
+            backdrop-filter:blur(15px);
+
+            position:fixed;
+
+            padding:20px;
+
+            border-right:
+            1px solid rgba(0,229,255,0.2);
+
+            box-shadow:
+            0 0 25px rgba(0,229,255,0.15);
+        }
+
+        .sidebar h2{
+
+            color:#00e5ff;
+
+            margin-bottom:40px;
+
+            text-align:center;
+
+            font-size:30px;
+        }
+
+        .sidebar a{
+
+            display:block;
+
+            color:white;
+
+            text-decoration:none;
+
+            padding:14px;
+
+            margin-bottom:15px;
+
+            border-radius:12px;
+
+            transition:0.3s;
+        }
+
+        .sidebar a:hover{
+
+            background:#00bcd4;
+
+            transform:translateX(8px);
+
+            box-shadow:
+            0 0 15px rgba(0,229,255,0.5);
+        }
+
+        /* MAIN */
+
+        .main{
+
+            margin-left:270px;
+
+            padding:30px;
+        }
+
+        /* CARDS */
+
+        .card-box{
+
+            background:
+            rgba(30,41,59,0.6);
+
+            backdrop-filter:blur(15px);
+
+            padding:30px;
+
+            border-radius:25px;
+
+            transition:0.4s;
+
+            border:
+            1px solid rgba(255,255,255,0.08);
+
+            box-shadow:
+            0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .card-box:hover{
+
+            transform:
+            translateY(-8px);
+
+            box-shadow:
+            0 0 25px rgba(0,229,255,0.4);
+        }
+
+        .card-box h1{
+
+            font-size:42px;
+
+            font-weight:bold;
+        }
+
+        .card-box p{
+
+            color:#cbd5e1;
+        }
+
+        /* SEARCH */
+
+        #searchInput{
+
+            background:#111827;
+
+            color:white;
+
+            border:
+            1px solid rgba(0,229,255,0.3);
+
+            padding:14px;
+
+            border-radius:12px;
+        }
+
+        #searchInput::placeholder{
+
+            color:#94a3b8;
+        }
+
+        /* TABLE */
+
+        .table{
+
+            border-radius:15px;
+
+            overflow:hidden;
+        }
+
+        .table th{
+
+            color:#00e5ff;
+        }
+
+        .table tr{
+
+            transition:0.3s;
+        }
+
+        .table tr:hover{
+
+            background:
+            rgba(0,229,255,0.08);
+        }
+
+        .badge{
+
+            font-size:14px;
+
+            padding:10px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+    <h2>🤖 AI Shield</h2>
+
+    <a href="/home">🏠 Home</a>
+
+    <a href="/admin">📊 Dashboard</a>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <!-- HEADER -->
+
+    <div class="card-box mb-4"
+         data-aos="fade-down">
+
+        <h1 style="
+        color:#00e5ff;
+        font-size:45px;">
+
+            AI Spam Detection Dashboard
+
+        </h1>
+
+        <p>
+
+            Welcome back, {{ username }}
+
+        </p>
+
+        <h5 style="color:#22c55e;">
+
+            🧠 AI System Status: ACTIVE
+
+        </h5>
+
+    </div>
+
+    <!-- STATS -->
+
+    <div class="row g-4">
+
+        <div class="col-md-4"
+             data-aos="fade-up">
+
+            <div class="card-box text-center">
+
+                <h1>{{ total }}</h1>
+
+                <p>Total Messages</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4"
+             data-aos="zoom-in">
+
+            <div class="card-box text-center">
+
+                <h1>{{ spam }}</h1>
+
+                <p>Spam Messages</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4"
+             data-aos="flip-left">
+
+            <div class="card-box text-center">
+
+                <h1>{{ ham }}</h1>
+
+                <p>Safe Messages</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br><br>
+
+    <!-- CHART -->
+
+    <div class="card-box"
+         data-aos="fade-right">
+
+        <h3 style="color:#00e5ff;">
+
+            📊 Spam Analytics
+
+        </h3>
+
+        <br>
+
+        <div style="width:350px; height:350px; margin:auto;">
+
+    <canvas id="spamChart"></canvas>
+
+</div>
+
+    <br><br>
+
+    <!-- HISTORY -->
+
+    <div class="card-box"
+         data-aos="fade-left">
+
+        <h3 style="color:#00e5ff;">
+
+            📜 Detection History
+
+        </h3>
+
+        <br>
+
+        <!-- SEARCH -->
+
+        <input
+    type="text"
+    id="searchInput"
+    class="form-control mb-4"
+    placeholder="🔍 Search history..."
+    onkeyup="searchHistory()">
+        <!-- TABLE -->
+
+        <table
+        class="table table-dark table-hover"
+        id="historyTable">
+
+            <thead>
+
+                <tr>
+
+                    <th>📩 Message</th>
+
+                    <th>🛡 Result</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in history %}
+
+                <tr>
+
+                    <td>
+
+                        {{ item.message }}
+
+                    </td>
+
+                    <td>
+
+                        {% if "Spam" in item.result %}
+
+                        <span class="badge bg-danger">
+
+                            {{ item.result }}
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge bg-success">
+
+                            {{ item.result }}
+
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- CHART -->
+
+<script>
+
+const ctx =
+document.getElementById('spamChart');
+
+new Chart(ctx, {
+
+    type: 'doughnut',
+
+    data: {
+
+        labels: ['Spam', 'Safe'],
+
+        datasets: [{
+
+            data: [
+                {{ spam }},
+                {{ ham }}
+            ],
+
+            backgroundColor: [
+                '#ef4444',
+                '#22c55e'
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive:true
+
+    }
+
+});
+
+</script>
+
+<!-- SEARCH -->
+
+<script>
+
+function searchHistory() {
+
+    let input =
+    document.getElementById("searchInput");
+
+    let filter =
+    input.value.toUpperCase();
+
+    let table =
+    document.getElementById("historyTable");
+
+    let tr =
+    table.getElementsByTagName("tr");
+
+    for (let i = 1; i < tr.length; i++) {
+
+        let td1 =
+        tr[i].getElementsByTagName("td")[0];
+
+        let td2 =
+        tr[i].getElementsByTagName("td")[1];
+
+        if (td1 || td2) {
+
+            let text1 =
+            td1.textContent || td1.innerText;
+
+            let text2 =
+            td2.textContent || td2.innerText;
+
+            if (
+
+                text1.toUpperCase().indexOf(filter) > -1 ||
+
+                text2.toUpperCase().indexOf(filter) > -1
+
+            ) {
+
+                tr[i].style.display = "";
+
+            }
+
+            else {
+
+                tr[i].style.display = "none";
+            }
+        }
+    }
+}
+
+</script>
+<!-- AOS -->
+
+<script src=
+"https://unpkg.com/aos@2.3.4/dist/aos.js">
+</script>
+
+<script>
+
+AOS.init({
+
+    duration:1200
+
+});
+
+</script>
+
+</body>
+</html>
